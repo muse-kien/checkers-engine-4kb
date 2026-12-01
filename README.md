@@ -6,9 +6,17 @@
 
 **CORONET** — an enamel-and-brass parlour draughts engine: the strongest
 checkers player that fits in 4 KB of Python. Negamax alpha-beta with
-iterative deepening to a fixed node budget, transposition-table move
-ordering, quiescence through every forced capture, and a material +
-piece-square evaluation — deterministic, no clock, no randomness.
+iterative deepening to depth 7 under a fixed 15,000-node budget per move,
+a transposition table storing depth, bound flag, score and best move with
+real score cutoffs, root best-move ordering, and quiescence through every
+forced capture (captures are compulsory, so there is no stand-pat). A fast
+leaf check skips full move generation on quiet depth-0 leaves.
+Repetition-aware: a position already seen in the game, or twice on the
+search path, scores 0. Evaluation is material (man 100, king 150) plus
+piece-square terms — advance, back-rank guard, centre — with an endgame
+king-centralisation term. Deterministic: fixed nodes, no clock, no
+randomness. Board is the 32 dark squares, index `i` = rank `i//4`, file
+`(i%4)*2 + rank%2`; a move is the path of squares plus its captures.
 
 ## Run it
 

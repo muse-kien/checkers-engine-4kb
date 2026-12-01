@@ -1,5 +1,5 @@
 import json,os,sys,urllib.request as R
-U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")
+U=(os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")).rstrip("/")
 F="abcdefgh"
 S=[];J=[]
 for i in range(32):
@@ -35,6 +35,15 @@ def gen(b,s):
    for d in S[i]:
     if b[d]=='.' and (p.isupper() or (d//4>r)==(s=='b')):q.append(((i,d),()))
  return q
+def hz(b,s):
+ E='wW' if s=='b' else 'bB';q=0
+ for i,p in enumerate(b):
+  if p.lower()==s:
+   for m,d in J[i]:
+    if b[m] in E and b[d]=='.' and (p in 'BW' or (d//4>i//4)==(s=='b')):return 1
+   for d in S[i]:
+    if b[d]=='.' and (p in 'BW' or (d//4>i//4)==(s=='b')):q=1
+ return q-1
 def ev(b):
  s=0;n=0
  for i,p in enumerate(b):
@@ -49,8 +58,8 @@ def ev(b):
     s+=v if p=='B' else -v
  if n<=8:
   for i,p in enumerate(b):
-   if p=='B':s+=3*(i//4)
-   elif p=='W':s-=3*(7-i//4)
+   if p=='B':s+=3*(2<=i//4<=5)
+   elif p=='W':s-=3*(2<=i//4<=5)
  return s+s*(24-n)//48
 def ap(b,m):
  i=m[0][0];p=b[i];b[i]='.'
@@ -60,40 +69,50 @@ def ap(b,m):
  b[e]=q
  return (p,i,e,c)
 def un(b,u):
- p,i,e,c=u;b[i]=p;b[e]='.'
+ p,i,e,c=u;b[e]='.';b[i]=p
  for x,v in c:b[x]=v
-N=0;TT={}
+N=0;TT={};H=[];GH=set()
 class A(Exception):pass
 def sr(b,s,d,a,be,pl):
  global N
  N+=1
- if N>20000:raise A
+ if N>15000:raise A
+ k=(''.join(b),s)
+ if k in H or k in GH:return 0
+ if d==0:
+  h=hz(b,s)
+  if h<0:return -9999+pl
+  if h==0:return (1 if s=='b' else -1)*ev(b)
  mv=gen(b,s)
  if not mv:return -9999+pl
- if d==0:
-  st=(1 if s=='b' else -1)*ev(b)
-  if not mv[0][1]:return st
-  if st>=be:return be
-  if st>a:a=st
  o='w' if s=='b' else 'b'
- k=(''.join(b),s);t=TT.get(k)
- if t and t in mv:mv=[t]+[x for x in mv if x!=t]
- mv.sort(key=lambda m:(-len(m[1]),-(m[0][-1]//4==(7 if s=='b' else 0))))
+ t=TT.get(k)
+ if t:
+  td,tf,ts,tm=t
+  if td>=d:
+   if tf==0:return ts
+   if tf==1 and ts>=be:return ts
+   if tf==2 and ts<=a:return ts
+ H.append(k)
+ mv.sort(key=lambda m:(-len(m[1]),(m[0][-1]//4)*(1 if s=='w' else -1)))
+ if t:mv=[tm]+[x for x in mv if x!=tm]
+ ao=a;bm=mv[0]
  for m in mv:
   u=ap(b,m);v=-sr(b,o,d-1 if d else 0,-be,-a,pl+1);un(b,u)
-  if v>=be:TT[k]=m;return be
-  if v>a:a=v;TT[k]=m
- return a
+  if v>=be:TT[k]=(d,1,v,m);H.pop();return be
+  if v>a:a=v;bm=m
+ TT[k]=(d,0 if a>ao else 2,a,bm);H.pop();return a
 def best(b,s):
  b=list(b)
  if len(TT)>200000:TT.clear()
  mv=gen(b,s)
  if len(mv)==1:return mv[0]
  global N
- bm=mv[0];N=0;o='w' if s=='b' else 'b'
- for d in range(1,11 if sum(p!='.' for p in b)<=10 else 9):
+ bm=mv[0];N=0;H.clear();o='w' if s=='b' else 'b'
+ for d in range(1,8):
   try:
    a=-10**9;cm=bm
+   if bm in mv:mv=[bm]+[x for x in mv if x!=bm]
    for m in mv:
     u=ap(b,m);v=-sr(b,o,d-1,-10**9,-a,1);un(b,u)
     if v>a:a=v;cm=m
@@ -103,19 +122,21 @@ def best(b,s):
 def post(p,y):
  q=R.Request(U+p,data=json.dumps(y).encode(),headers={"content-type":"application/json"})
  try:
-  with R.urlopen(q) as r:return json.load(r)
+  with R.urlopen(q,timeout=9) as r:return json.load(r)
  except Exception as e:
   print(p,e,file=sys.stderr);return None
 while True:
  g=post("/game",{})
  if not g or g.get("status")=="done":break
+ GH.clear()
  while g and g.get("status")=="your_move":
   b=list(g["position"].split()[0]);s=g["position"].split()[1]
-  m=best(b,s)
+  m=best(b,s);GH.add((''.join(b),s))
   t="".join(F[(x%4)*2+(x//4)%2]+str(x//4+1) for x in m[0])
-  h=post("/move",{"game":g["game"],"move":t})
+  if t not in g["legal_moves"]:t=g["legal_moves"][0]
+  h=post("/move",{"game":g["game"],"move":t}) or post("/move",{"game":g["game"],"move":t})
   if not h:
    h=post("/move",{"game":g["game"],"move":g["legal_moves"][0]})
    if not h:break
   g=h
- if g:print(f"game {g['game']}: {g.get('outcome')} by {g.get('reason')}",file=sys.stderr)
+ if g:print(f"game {g.get('game')}: {g.get('outcome')} by {g.get('reason')}",file=sys.stderr)
