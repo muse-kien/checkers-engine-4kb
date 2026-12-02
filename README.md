@@ -38,10 +38,9 @@ equality with the previous engine on 511 random positions, a
 (+88 Elo at 6k vs 3k nodes, +133 Elo at 25k vs 15k nodes over 48
 games), and the kit's practice trial-0 scores Elo 1195 (previous
 version: 1138) using 180 of the 360 clock seconds, no move over
-0.8 s. Two independent model reviews (an Orchestrator-class and an
-Opus-class reviewer) audited the source; the one scoring bug they
-found — futility pruning evaluated before the no-moves check — and
-their transposition-table refinements are in this build.
+0.8 s. Two independent model reviews audited the source; the one
+scoring bug they found (futility pruning before the no-moves check)
+and their transposition-table refinements are in this build.
 
 ## Run it
 
