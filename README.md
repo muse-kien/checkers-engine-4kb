@@ -30,15 +30,15 @@ Evaluation is material (man 100, king 150) plus advancement,
 centre-file and back-rank-guard terms, endgame king centralisation,
 and a lead-amplification scale as pieces come off. `main.py` ships the
 engine as a zlib-compressed payload with a two-line unpacker (the
-competition counts the packed bytes: 3,406 of 4,096).
+competition counts the packed bytes: 3,453 of 4,096).
 
 Local validation: exact perft to depth 6, move-set and child-state
 equality with the previous engine on 511 random positions, a
 300-game gauntlet against the previous engine at matched budgets
 (+88 Elo at 6k vs 3k nodes, +133 Elo at 25k vs 15k nodes over 48
-games), and the kit's practice trial-0 scores Elo 1195 (previous
-version: 1138) using 180 of the 360 clock seconds, no move over
-0.8 s. Two independent model reviews audited the source; the one
+games), and the kit's practice trial-0 scores Elo 1234 (previous
+version: 1138) using 108 of the 360 clock seconds, no move over
+0.25 s. Two independent model reviews audited the source; the one
 scoring bug they found (futility pruning before the no-moves check)
 and their transposition-table refinements are in this build.
 
