@@ -6,12 +6,12 @@
 
 **CORONET v2** — a checkers engine that fits in 4 KB of Python, rebuilt
 around a 36-bit ghost-square bitboard. The whole position is three ints
-(my pieces, opponent pieces, kings) from the side-to-move's point of
-view; the board is colour-flipped after every move by a 9-bit reversal
-table, so move generation is identical for both colours. Captures are
-found with bulk bitboard landing tests and completed by a recursive
-chain search (jumped pieces are removed immediately, crowning ends a
-man's chain); quiet moves come from the same shift tables.
+(my pieces, opponent pieces, kings) from the mover's viewpoint; the
+board is colour-flipped after every move by a 9-bit reversal table, so
+move generation is identical for both colours. Captures are found with
+bulk bitboard landing tests and completed by a recursive chain search
+(jumped pieces are removed at once, crowning ends a man's chain);
+quiet moves come from the same shift tables.
 
 Search is negamax PVS with iterative deepening under a phase-based
 node budget (7,500 nodes in the opening down to 5,500 in bare king
@@ -38,9 +38,9 @@ equality with the previous engine on 511 random positions, a
 (+88 Elo at 6k vs 3k nodes, +133 Elo at 25k vs 15k nodes over 48
 games), and the kit's practice trial-0 scores Elo 1234 (previous
 version: 1138) using 108 of the 360 clock seconds, no move over
-0.25 s. Two independent model reviews audited the source; the one
-scoring bug they found (futility pruning before the no-moves check)
-and their transposition-table refinements are in this build.
+0.25 s. Model QC (five rounds) audited the source; its fixes are
+in: futility-pruning order, transposition-table refinements,
+40-ply-draw TT soundness, exact eval symmetry.
 
 ## Run it
 
